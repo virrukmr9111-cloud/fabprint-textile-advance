@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="theme-color" content="#0D47A1"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<title>FabPrint v5.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--blue:#1565C0;--orange:#E65100;--green:#2E7D32;--red:#C62828;--purple:#6A1B9A;--brown:#4E342E;--text:#1A2332;--text2:#546E7A;--border:rgba(0,0,0,0.1);--radius:14px;--shadow:0 2px 16px rgba(0,0,0,0.08)}
+html,body{height:100%;overflow:hidden;background:#0D47A1;font-family:'Poppins',sans-serif}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;max-width:480px;margin:0 auto;background:#F5F7FA;overflow:hidden}
+.screen{display:none;flex-direction:column;height:100%}
+.screen.active{display:flex}
+.topbar{background:linear-gradient(135deg,#082C6E,#0D47A1,#1976D2);display:flex;align-items:center;padding:14px 16px;gap:10px;flex-shrink:0;box-shadow:0 4px 12px rgba(0,0,0,0.15)}
+.topbar-logo{width:40px;height:40px;background:#F57C00;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 12px rgba(245,124,0,0.4)}
+.topbar-text{flex:1}
+.topbar-text h1{font-size:16px;font-weight:700;color:#fff}
+.topbar-text p{font-size:11px;color:rgba(255,255,255,0.65)}
+.topbar-back{background:rgba(255,255,255,0.15);border:none;color:#fff;cursor:pointer;padding:7px;border-radius:10px;display:flex;font-size:20px}
+.topbar-badge{background:#F57C00;color:#fff;border-radius:20px;padding:4px 12px;font-size:11px;font-weight:600}
+.botnav{background:#1A2332;display:flex;align-items:stretch;flex-shrink:0;border-top:1px solid rgba(255,255,255,0.06)}
+.nav-btn{flex:1;background:none;border:none;color:rgba(255,255,255,0.4);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:9px;font-family:'Poppins',sans-serif;font-weight:500;padding:10px 2px 12px;position:relative;transition:color .2s}
+.nav-btn.active{color:#F57C00}
+.nav-btn.active::after{content:'';position:absolute;top:0;left:20%;right:20%;height:2.5px;background:#F57C00;border-radius:0 0 4px 4px}
+.nav-btn i{font-size:20px}
+.content{flex:1;overflow-y:auto;padding:14px}
+.card{background:#fff;border-radius:var(--radius);padding:15px;margin-bottom:12px;box-shadow:var(--shadow);border:1px solid rgba(0,0,0,0.06)}
+.card-title{font-size:12px;font-weight:600;color:var(--text2);letter-spacing:.4px;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat-card{border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:4px;color:#fff;box-shadow:0 4px 15px rgba(0,0,0,0.15)}
+.stat-card.blue{background:linear-gradient(135deg,#0D47A1,#1976D2)}
+.stat-card.orange{background:linear-gradient(135deg,#E65100,#F57C00)}
+.stat-card.green{background:linear-gradient(135deg,#1B5E20,#43A047)}
+.stat-card.purple{background:linear-gradient(135deg,#4A148C,#8E24AA)}
+.stat-card .val{font-size:26px;font-weight:700;line-height:1.1}
+.stat-card .sub{font-size:10px;opacity:.8}
+.btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:13px;border-radius:10px;border:none;cursor:pointer;font-size:13px;font-weight:600;font-family:'Poppins',sans-serif;letter-spacing:.3px;margin-bottom:9px;transition:all .15s;text-transform:uppercase}
+.btn:active{transform:scale(0.97);opacity:.9}
+.btn.primary{background:linear-gradient(135deg,#082C6E,#1976D2);color:#fff}
+.btn.purple-btn{background:linear-gradient(135deg,#4A148C,#8E24AA);color:#fff}
+.btn.brown-btn{background:linear-gradient(135deg,#3E2723,#6D4C41);color:#fff}
+.btn.wa-btn{background:linear-gradient(135deg,#075E54,#25D366);color:#fff}
+.btn.danger-btn{background:linear-gradient(135deg,#B71C1C,#E53935);color:#fff}
+.btn.outline{background:none;border:1.5px solid var(--border);color:var(--text)}
+.fg{margin-bottom:12px}
+.fg label{font-size:11px;color:var(--text2);font-weight:600;letter-spacing:.3px;text-transform:uppercase;display:block;margin-bottom:5px}
+.fg input,.fg select,.fg textarea{width:100%;font-size:13px;padding:10px 13px;border:1.5px solid var(--border);border-radius:10px;background:#fff;color:var(--text);font-family:'Poppins',sans-serif;outline:none;transition:border-color .2s}
+.fg input:focus,.fg select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(21,101,192,0.1)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sec{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.7px;margin:14px 0 8px;display:flex;align-items:center;gap:5px}
+.entry-item{background:#fff;border-radius:10px;padding:12px;margin-bottom:8px;border:1px solid rgba(0,0,0,0.06);display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 4px rgba(0,0,0,0.05)}
+.entry-info{flex:1}
+.entry-info b{font-size:13px;font-weight:600;display:block}
+.entry-info span{font-size:11px;color:var(--text2)}
+.entry-val{text-align:right;margin:0 8px}
+.entry-val b{font-size:14px;font-weight:700;display:block}
+.entry-actions{display:flex;gap:6px}
+.entry-btn{background:none;border:1px solid rgba(0,0,0,0.1);cursor:pointer;font-size:14px;padding:6px 10px;border-radius:6px;transition:all .15s}
+.entry-btn:hover{background:rgba(0,0,0,0.05)}
+.entry-btn.edit{color:var(--blue)}
+.entry-btn.del{color:var(--red)}
+#toast{position:fixed;bottom:75px;left:50%;transform:translateX(-50%) translateY(16px);background:rgba(26,35,50,0.95);color:#fff;padding:10px 20px;border-radius:24px;font-size:12px;font-weight:500;z-index:9999;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;align-items:flex-end;animation:slideUp .3s ease}
+.modal.show{display:flex}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-content{background:#fff;border-radius:14px 14px 0 0;padding:22px;width:100%;max-height:80vh;overflow-y:auto}
+.modal-title{font-size:18px;font-weight:700;color:var(--text);margin-bottom:16px}
+.pill{display:inline-flex;align-items:center;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:600;background:#E8F5E9;color:var(--green)}
+.alert{border-radius:10px;padding:11px 13px;font-size:12px;margin-bottom:10px;display:flex;align-items:flex-start;gap:8px;border-left:3px solid}
+.alert.warn{background:#FFF8E1;color:var(--orange);border-color:var(--orange)}
+.alert.danger{background:#FFEBEE;color:var(--red);border-color:var(--red)}
+.alert.info{background:#E3F2FD;color:var(--blue);border-color:var(--blue)}
+.login-wrap{flex:1;overflow-y:auto;background:#F5F7FA}
+.login-hero{background:linear-gradient(160deg,#082C6E,#0D47A1,#1976D2);padding:44px 24px 56px;display:flex;flex-direction:column;align-items:center;position:relative}
+.app-logo{width:80px;height:80px;margin-bottom:18px;filter:drop-shadow(0 8px 24px rgba(0,0,0,0.3))}
+.hero-title{font-size:28px;font-weight:800;color:#fff;margin-bottom:4px}
+.hero-sub{font-size:12px;color:rgba(255,255,255,0.65)}
+.login-card{background:#fff;margin:-22px 16px 0;border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);position:relative;z-index:1}
+.login-card h2{font-size:18px;font-weight:700;color:var(--text);margin-bottom:4px}
+.login-card p{font-size:12px;color:var(--text2);margin-bottom:18px}
+.insight-box{background:linear-gradient(135deg,#F5F7FA,#fff);border-radius:10px;padding:12px;margin-bottom:8px;border:1px solid rgba(0,0,0,0.06)}
+.insight-box b{font-size:13px;font-weight:600;color:var(--text)}
+.insight-box span{font-size:11px;color:var(--text2);display:block;margin-top:4px}
+.chart-container{position:relative;height:200px;margin-bottom:12px}
+.empty-state{text-align:center;padding:32px 16px;color:#90A4AE}
+.empty-state i{font-size:48px;display:block;margin-bottom:12px;opacity:.4}
+</style>
+</head>
+<body>
+<div id="app">
+<svg style="display:none"><defs><symbol id="fablogo" viewBox="0 0 80 80"><rect width="80" height="80" rx="18" fill="#F57C00"/><rect x="20" y="16" width="40" height="48" rx="4" fill="white" opacity="0.9"/><rect x="26" y="24" width="28" height="3" rx="1.5" fill="#0D47A1"/><rect x="26" y="31" width="20" height="3" rx="1.5" fill="#0D47A1" opacity=".7"/><rect x="26" y="38" width="24" height="3" rx="1.5" fill="#0D47A1" opacity=".5"/><rect x="26" y="50" width="6" height="10" rx="2" fill="#0D47A1"/><rect x="34" y="45" width="6" height="15" rx="2" fill="#F57C00"/><rect x="42" y="47" width="6" height="13" rx="2" fill="#0D47A1" opacity=".7"/><rect x="50" y="43" width="6" height="17" rx="2" fill="#43A047"/><circle cx="40" cy="12" r="5" fill="#F57C00"/><circle cx="40" cy="12" r="2.5" fill="white"/></symbol></defs></svg>
+
+<!-- LOGIN SCREEN -->
+<div class="screen active" id="screen-login">
+  <div class="login-wrap">
+    <div class="login-hero">
+      <svg class="app-logo" viewBox="0 0 80 80"><use href="#fablogo"/></svg>
+      <div class="hero-title">FabPrint Textile</div>
+      <div class="hero-sub">v5.0 - Full Editable & Addable</div>
+    </div>
+    <div class="login-card">
+      <h2>Welcome 👋</h2>
+      <p>Sign in to your factory dashboard</p>
+      <div class="fg"><label>Username</label><input type="text" id="l-user" value="virendra.kumar"/></div>
+      <div class="fg"><label>Password</label><input type="password" id="l-pass" value="fabprint2026"/></div>
+      <button class="btn primary" onclick="doLogin()"><i class="ti ti-login"></i>Sign In</button>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="screen" id="screen-dashboard">
+  <div class="topbar">
+    <svg class="topbar-logo" viewBox="0 0 80 80"><use href="#fablogo"/></svg>
+    <div class="topbar-text"><h1>FabPrint</h1><p id="dash-greet">Welcome</p></div>
+    <span class="topbar-badge">Admin</span>
+  </div>
+  <div class="content">
+    <div class="alert warn"><i class="ti ti-alert-triangle"></i><div>⚠️ Low Stock Alert: Polyester Grey — 120 m only!</div></div>
+    <div class="stat-grid">
+      <div class="stat-card blue"><div class="val">4,820</div><div class="sub">Production (m)</div></div>
+      <div class="stat-card orange"><div class="val">312</div><div class="sub">Rejection (m)</div></div>
+      <div class="stat-card green"><div class="val">9,240</div><div class="sub">Stock Ready (m)</div></div>
+      <div class="stat-card purple"><div class="val" id="dash-records">0</div><div class="sub">Total Entries</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+      <button onclick="goTo('production')" style="background:linear-gradient(135deg,#0D47A1,#1976D2);color:#fff;border:none;border-radius:10px;padding:12px;cursor:pointer;font-family:'Poppins',sans-serif;font-weight:600;font-size:12px;display:flex;align-items:center;gap:6px"><i class="ti ti-plus-circle"></i>Production</button>
+      <button onclick="goTo('chemicals')" style="background:linear-gradient(135deg,#4A148C,#8E24AA);color:#fff;border:none;border-radius:10px;padding:12px;cursor:pointer;font-family:'Poppins',sans-serif;font-weight:600;font-size:12px;display:flex;align-items:center;gap:6px"><i class="ti ti-flask"></i>Chemicals</button>
+      <button onclick="goTo('fuel')" style="background:linear-gradient(135deg,#3E2723,#6D4C41);color:#fff;border:none;border-radius:10px;padding:12px;cursor:pointer;font-family:'Poppins',sans-serif;font-weight:600;font-size:12px;display:flex;align-items:center;gap:6px"><i class="ti ti-flame"></i>Coal & Wood</button>
+      <button onclick="goTo('reports')" style="background:linear-gradient(135deg,#00695C,#00897B);color:#fff;border:none;border-radius:10px;padding:12px;cursor:pointer;font-family:'Poppins',sans-serif;font-weight:600;font-size:12px;display:flex;align-items:center;gap:6px"><i class="ti ti-chart-bar"></i>Reports</button>
+    </div>
+    <div style="height:6px"></div>
+  </div>
+  <div class="botnav">
+    <button class="nav-btn active" onclick="goTo('dashboard')"><i class="ti ti-layout-dashboard"></i>Dashboard</button>
+    <button class="nav-btn" onclick="goTo('production')"><i class="ti ti-plus-circle"></i>Production</button>
+    <button class="nav-btn" onclick="goTo('chemicals')"><i class="ti ti-flask"></i>Chemicals</button>
+    <button class="nav-btn" onclick="goTo('fuel')"><i class="ti ti-flame"></i>Fuel</button>
+    <button class="nav-btn" onclick="goTo('reports')"><i class="ti ti-report"></i>Reports</button>
+  </div>
+</div>
+
+<!-- PRODUCTION -->
+<div class="screen" id="screen-production">
+  <div class="topbar"><button class="topbar-back" onclick="goTo('dashboard')"><i class="ti ti-arrow-left"></i></button><div class="topbar-text"><h1>Production Entry</h1><p>Add & edit records</p></div></div>
+  <div class="content">
+    <div class="card">
+      <div class="card-title"><i class="ti ti-plus-circle"></i>Add New Production</div>
+      <div class="fg"><label>Date</label><input type="date" id="prod-date"/></div>
+      <div class="fgrid"><div class="fg"><label>Machine</label><input type="text" id="prod-machine" placeholder="DGE"/></div><div class="fg"><label>Shift</label><select id="prod-shift"><option>A</option><option>B</option><option>C</option></select></div></div>
+      <div class="fgrid"><div class="fg"><label>Production (m)</label><input type="number" id="prod-qty" placeholder="1800"/></div><div class="fg"><label>Rejection (m)</label><input type="number" id="prod-rej" placeholder="45"/></div></div>
+      <div class="fg"><label>Design #</label><input type="text" id="prod-design" placeholder="TX-2242"/></div>
+      <div class="fg"><label>Party Name</label><input type="text" id="prod-party" placeholder="Raj Textiles"/></div>
+      <button class="btn primary" onclick="addProduction()"><i class="ti ti-plus"></i>Add Production</button>
+    </div>
+    <div class="sec"><i class="ti ti-list"></i>All Productions (<span id="prod-count">0</span>)</div>
+    <div id="prod-list"></div>
+    <div style="height:6px"></div>
+  </div>
+  <div class="botnav">
+    <button class="nav-btn" onclick="goTo('dashboard')"><i class="ti ti-layout-dashboard"></i>Dashboard</button>
+    <button class="nav-btn active" onclick="goTo('production')"><i class="ti ti-plus-circle"></i>Production</button>
+    <button class="nav-btn" onclick="goTo('chemicals')"><i class="ti ti-flask"></i>Chemicals</button>
+    <button class="nav-btn" onclick="goTo('fuel')"><i class="ti ti-flame"></i>Fuel</button>
+    <button class="nav-btn" onclick="goTo('reports')"><i class="ti ti-report"></i>Reports</button>
+  </div>
+</div>
+
+<!-- CHEMICALS -->
+<div class="screen" id="screen-chemicals">
+  <div class="topbar"><button class="topbar-back" onclick="goTo('dashboard')"><i class="ti ti-arrow-left"></i></button><div class="topbar-text"><h1>Chemicals & Colours</h1><p>Add & edit usage</p></div></div>
+  <div class="content">
+    <div class="stat-grid">
+      <div class="stat-card purple"><div class="val">24.5</div><div class="sub">Chemicals Used (kg)</div></div>
+      <div class="stat-card green"><div class="val">8.2</div><div class="sub">Colours Used (kg)</div></div>
+    </div>
+    <div class="alert danger"><i class="ti ti-alert-triangle"></i><div>🚨 Low Stock: Reactive Red — 2.5 kg only!</div></div>
+    
+    <div class="card">
+      <div class="card-title"><i class="ti ti-plus-circle"></i>Add Chemical Usage</div>
+      <div class="fg"><label>Date</label><input type="date" id="chem-date"/></div>
+      <div class="fg"><label>Item Name</label><input type="text" id="chem-name" placeholder="Reactive Red"/></div>
+      <div class="fgrid"><div class="fg"><label>Category</label><input type="text" id="chem-cat" placeholder="Colour/Chemical"/></div><div class="fg"><label>Machine</label><input type="text" id="chem-machine" placeholder="DGE"/></div></div>
+      <div class="fgrid"><div class="fg"><label>Qty Used (kg)</label><input type="number" id="chem-qty" placeholder="2.5"/></div><div class="fg"><label>Stock Remaining</label><input type="number" id="chem-stock" placeholder="50"/></div></div>
+      <div class="fg"><label>Supplier</label><input type="text" id="chem-supplier" placeholder="ABC Chemicals"/></div>
+      <button class="btn purple-btn" onclick="addChemical()"><i class="ti ti-plus"></i>Add Chemical Entry</button>
+    </div>
+    
+    <div class="sec"><i class="ti ti-list"></i>All Chemicals (<span id="chem-count">0</span>)</div>
+    <div id="chem-list"></div>
+    <div style="height:6px"></div>
+  </div>
+  <div class="botnav">
+    <button class="nav-btn" onclick="goTo('dashboard')"><i class="ti ti-layout-dashboard"></i>Dashboard</button>
+    <button class="nav-btn" onclick="goTo('production')"><i class="ti ti-plus-circle"></i>Production</button>
+    <button class="nav-btn active" onclick="goTo('chemicals')"><i class="ti ti-flask"></i>Chemicals</button>
+    <button class="nav-btn" onclick="goTo('fuel')"><i class="ti ti-flame"></i>Fuel</button>
+    <button class="nav-btn" onclick="goTo('reports')"><i class="ti ti-report"></i>Reports</button>
+  </div>
+</div>
+
+<!-- COAL & WOOD FUEL -->
+<div class="screen" id="screen-fuel">
+  <div class="topbar"><button class="topbar-back" onclick="goTo('dashboard')"><i class="ti ti-arrow-left"></i></button><div class="topbar-text"><h1>Coal & Wood Usage</h1><p>Add & edit fuel</p></div></div>
+  <div class="content">
+    <div class="stat-grid">
+      <div class="stat-card brown"><div class="val">840</div><div class="sub">Coal Today (kg)</div></div>
+      <div class="stat-card brown"><div class="val">320</div><div class="sub">Wood Today (kg)</div></div>
+    </div>
+    
+    <div class="card">
+      <div class="card-title"><i class="ti ti-plus-circle"></i>Add Fuel Entry</div>
+      <div class="fg"><label>Date</label><input type="date" id="fuel-date"/></div>
+      <div class="fgrid"><div class="fg"><label>Fuel Type</label><input type="text" id="fuel-type" placeholder="Coal/Wood"/></div><div class="fg"><label>Quantity (kg)</label><input type="number" id="fuel-qty" placeholder="280"/></div></div>
+      <div class="fgrid"><div class="fg"><label>Machine/Boiler</label><input type="text" id="fuel-machine" placeholder="Dyeing Boiler"/></div><div class="fg"><label>Shift</label><select id="fuel-shift"><option>A</option><option>B</option><option>C</option><option>Full Day</option></select></div></div>
+      <div class="fg"><label>Supplier</label><input type="text" id="fuel-supplier" placeholder="Ravi Coal Depot"/></div>
+      <div class="fg"><label>Temperature (°C)</label><input type="number" id="fuel-temp" placeholder="180"/></div>
+      <div class="fg"><label>Remarks</label><input type="text" id="fuel-remarks" placeholder="Quality, delivery info..."/></div>
+      <button class="btn brown-btn" onclick="addFuel()"><i class="ti ti-plus"></i>Add Fuel Entry</button>
+    </div>
+    
+    <div class="sec"><i class="ti ti-list"></i>All Fuel Entries (<span id="fuel-count">0</span>)</div>
+    <div id="fuel-list"></div>
+    <div style="height:6px"></div>
+  </div>
+  <div class="botnav">
+    <button class="nav-btn" onclick="goTo('dashboard')"><i class="ti ti-layout-dashboard"></i>Dashboard</button>
+    <button class="nav-btn" onclick="goTo('production')"><i class="ti ti-plus-circle"></i>Production</button>
+    <button class="nav-btn" onclick="goTo('chemicals')"><i class="ti ti-flask"></i>Chemicals</button>
+    <button class="nav-btn active" onclick="goTo('fuel')"><i class="ti ti-flame"></i>Fuel</button>
+    <button class="nav-btn" onclick="goTo('reports')"><i class="ti ti-report"></i>Reports</button>
+  </div>
+</div>
+
+<!-- REPORTS -->
+<div class="screen" id="screen-reports">
+  <div class="topbar"><button class="topbar-back" onclick="goTo('dashboard')"><i class="ti ti-arrow-left"></i></button><div class="topbar-text"><h1>Reports & Analytics</h1><p>Charts & insights</p></div></div>
+  <div class="content">
+    <div class="sec"><i class="ti ti-bulb"></i>Smart Insights</div>
+    <div class="insight-box"><b>📊 Total Production</b><span>4,820 metres this week</span></div>
+    <div class="insight-box"><b>⚠️ High Rejection</b><span>Jilong at 8.2% - review needed</span></div>
+    <div class="insight-box"><b>🎯 Top Machine</b><span>DGE with 82% efficiency</span></div>
+    <div class="insight-box"><b>⛽ Fuel Consumption</b><span>Coal: 18.4T | Wood: 6.8T this month</span></div>
+
+    <div class="sec"><i class="ti ti-chart-bar"></i>Production Summary</div>
+    <div class="chart-container"><canvas id="prodChart"></canvas></div>
+
+    <div class="sec"><i class="ti ti-chart-pie"></i>Fuel Distribution</div>
+    <div class="chart-container" style="height:220px"><canvas id="fuelChart"></canvas></div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-table"></i>Daily Summary</div>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:12px">
+          <tr style="background:#F5F7FA"><th style="padding:8px;text-align:left;font-weight:600;border-bottom:1px solid rgba(0,0,0,0.06)">Machine</th><th style="padding:8px;text-align:left;font-weight:600;border-bottom:1px solid rgba(0,0,0,0.06)">Prod</th><th style="padding:8px;text-align:left;font-weight:600;border-bottom:1px solid rgba(0,0,0,0.06)">Rej</th><th style="padding:8px;text-align:left;font-weight:600;border-bottom:1px solid rgba(0,0,0,0.06)">Eff</th></tr>
+          <tr><td style="padding:8px;border-bottom:1px solid rgba(0,0,0,0.06)">DGE</td><td style="padding:8px;border-bottom:1px solid rgba(0,0,0,0.06)">1,980 m</td><td style="padding:8px;border-bottom:1px solid rgba(0,0,0,0.06)">42</td><td style="padding:8px;border-bottom:1px solid rgba(0,0,0,0.06)">82%</td></tr>
+          <tr><td style="padding:8px;border-bottom:1px solid rgba(0,0,0,0.06)">Jilong</td><td style="padding:8px;border-bottom:1px solid rgba(0,0,0,0.06)">1,640 m</td><td style="padding:8px;border-bottom:1px solid rgba(0,0,0,0.06)">134</td><td style="padding:8px;border-bottom:1px solid rgba(0,0,0,0.06)">71%</td></tr>
+          <tr><td style="padding:8px">Dyeing</td><td style="padding:8px">1,200 m</td><td style="padding:8px">136</td><td style="padding:8px">67%</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <button class="btn wa-btn" onclick="shareOnWA()"><i class="ti ti-brand-whatsapp"></i>Share on WhatsApp</button>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px">
+      <button class="btn" style="background:#2E7D32;color:#fff;margin:0" onclick="showToast('📊 Exporting Excel...')"><i class="ti ti-file-spreadsheet"></i>Excel</button>
+      <button class="btn" style="background:#C62828;color:#fff;margin:0" onclick="showToast('📄 Exporting PDF...')"><i class="ti ti-file-type-pdf"></i>PDF</button>
+    </div>
+    <div style="height:6px"></div>
+  </div>
+  <div class="botnav">
+    <button class="nav-btn" onclick="goTo('dashboard')"><i class="ti ti-layout-dashboard"></i>Dashboard</button>
+    <button class="nav-btn" onclick="goTo('production')"><i class="ti ti-plus-circle"></i>Production</button>
+    <button class="nav-btn" onclick="goTo('chemicals')"><i class="ti ti-flask"></i>Chemicals</button>
+    <button class="nav-btn" onclick="goTo('fuel')"><i class="ti ti-flame"></i>Fuel</button>
+    <button class="nav-btn active" onclick="goTo('reports')"><i class="ti ti-report"></i>Reports</button>
+  </div>
+</div>
+
+</div><!-- app -->
+
+<!-- MODAL FOR EDITING -->
+<div class="modal" id="editModal">
+  <div class="modal-content">
+    <div class="modal-title" id="modalTitle">Edit Entry</div>
+    <div id="modalBody"></div>
+    <button class="btn primary" style="margin-top:12px" onclick="saveEdit()"><i class="ti ti-device-floppy"></i>Save Changes</button>
+    <button class="btn outline" onclick="closeModal()"><i class="ti ti-x"></i>Cancel</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+var productions=JSON.parse(localStorage.getItem('fp-prod')||'[]');
+var chemicals=JSON.parse(localStorage.getItem('fp-chem')||'[]');
+var fuels=JSON.parse(localStorage.getItem('fp-fuel')||'[]');
+var editingId=null;
+var editingType=null;
+var charts={};
+
+function saveAll(){
+  try{
+    localStorage.setItem('fp-prod',JSON.stringify(productions));
+    localStorage.setItem('fp-chem',JSON.stringify(chemicals));
+    localStorage.setItem('fp-fuel',JSON.stringify(fuels));
+  }catch(e){}
+}
+
+(function init(){
+  var now=new Date();
+  ['prod-date','chem-date','fuel-date'].forEach(id=>document.getElementById(id).value=now.toISOString().split('T')[0]);
+  var h=now.getHours();
+  var g=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  var ge=document.getElementById('dash-greet');if(ge)ge.textContent=g+', Virendra!';
+  updateCounts();
+  renderAll();
+})();
+
+function updateCounts(){
+  document.getElementById('dash-records').textContent=productions.length+chemicals.length+fuels.length;
+  document.getElementById('prod-count').textContent=productions.length;
+  document.getElementById('chem-count').textContent=chemicals.length;
+  document.getElementById('fuel-count').textContent=fuels.length;
+}
+
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  if(id==='reports')setTimeout(initCharts,300);
+}
+
+function doLogin(){
+  var u=document.getElementById('l-user').value;
+  if(!u){showToast('❌ Enter username');return;}
+  showToast('✅ Welcome!');
+  setTimeout(()=>goTo('dashboard'),500);
+}
+
+function showToast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+function addProduction(){
+  var date=document.getElementById('prod-date').value;
+  var machine=document.getElementById('prod-machine').value;
+  var qty=document.getElementById('prod-qty').value;
+  if(!date||!machine||!qty){showToast('❌ Fill all fields');return;}
+  productions.push({
+    id:Date.now(),
+    date:date,
+    machine:machine,
+    shift:document.getElementById('prod-shift').value,
+    qty:parseInt(qty),
+    rej:parseInt(document.getElementById('prod-rej').value)||0,
+    design:document.getElementById('prod-design').value,
+    party:document.getElementById('prod-party').value
+  });
+  saveAll();updateCounts();renderAll();
+  ['prod-date','prod-machine','prod-qty','prod-rej','prod-design','prod-party'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('prod-date').value=new Date().toISOString().split('T')[0];
+  showToast('✅ Production added!');
+}
+
+function addChemical(){
+  var date=document.getElementById('chem-date').value;
+  var name=document.getElementById('chem-name').value;
+  var qty=document.getElementById('chem-qty').value;
+  if(!date||!name||!qty){showToast('❌ Fill all fields');return;}
+  chemicals.push({
+    id:Date.now(),
+    date:date,
+    name:name,
+    category:document.getElementById('chem-cat').value,
+    machine:document.getElementById('chem-machine').value,
+    qty:parseFloat(qty),
+    stock:parseFloat(document.getElementById('chem-stock').value)||0,
+    supplier:document.getElementById('chem-supplier').value
+  });
+  saveAll();updateCounts();renderAll();
+  ['chem-date','chem-name','chem-cat','chem-machine','chem-qty','chem-stock','chem-supplier'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('chem-date').value=new Date().toISOString().split('T')[0];
+  showToast('✅ Chemical added!');
+}
+
+function addFuel(){
+  var date=document.getElementById('fuel-date').value;
+  var type=document.getElementById('fuel-type').value;
+  var qty=document.getElementById('fuel-qty').value;
+  if(!date||!type||!qty){showToast('❌ Fill all fields');return;}
+  fuels.push({
+    id:Date.now(),
+    date:date,
+    type:type,
+    qty:parseInt(qty),
+    machine:document.getElementById('fuel-machine').value,
+    shift:document.getElementById('fuel-shift').value,
+    supplier:document.getElementById('fuel-supplier').value,
+    temp:parseInt(document.getElementById('fuel-temp').value)||0,
+    remarks:document.getElementById('fuel-remarks').value
+  });
+  saveAll();updateCounts();renderAll();
+  ['fuel-date','fuel-type','fuel-qty','fuel-machine','fuel-supplier','fuel-temp','fuel-remarks'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('fuel-date').value=new Date().toISOString().split('T')[0];
+  showToast('✅ Fuel entry added!');
+}
+
+function renderAll(){
+  renderProductions();
+  renderChemicals();
+  renderFuels();
+}
+
+function renderProductions(){
+  var list=document.getElementById('prod-list');
+  if(productions.length===0){list.innerHTML='<div class="empty-state"><i class="ti ti-database-off"></i><p>No records</p></div>';return;}
+  var html='';
+  productions.forEach(p=>{
+    var rej%=p.qty>0?(p.rej/p.qty*100).toFixed(1):0;
+    html+='<div class="entry-item"><div class="entry-info"><b>'+p.machine+' Shift '+p.shift+'</b><span>'+p.date+' | '+p.qty+'m prod, '+rej+'% rej</span></div><div class="entry-val"><b>'+p.qty+'m</b></div><div class="entry-actions"><button class="entry-btn edit" onclick="editEntry('+p.id+',\'prod\')"><i class="ti ti-edit"></i></button><button class="entry-btn del" onclick="delEntry('+p.id+',\'prod\')"><i class="ti ti-trash"></i></button></div></div>';
+  });
+  list.innerHTML=html;
+}
+
+function renderChemicals(){
+  var list=document.getElementById('chem-list');
+  if(chemicals.length===0){list.innerHTML='<div class="empty-state"><i class="ti ti-database-off"></i><p>No records</p></div>';return;}
+  var html='';
+  chemicals.forEach(c=>{
+    html+='<div class="entry-item"><div class="entry-info"><b>'+c.name+'</b><span>'+c.date+' | '+c.machine+' | '+c.qty+'kg</span></div><div class="entry-val"><b>'+c.qty+'kg</b></div><div class="entry-actions"><button class="entry-btn edit" onclick="editEntry('+c.id+',\'chem\')"><i class="ti ti-edit"></i></button><button class="entry-btn del" onclick="delEntry('+c.id+',\'chem\')"><i class="ti ti-trash"></i></button></div></div>';
+  });
+  list.innerHTML=html;
+}
+
+function renderFuels(){
+  var list=document.getElementById('fuel-list');
+  if(fuels.length===0){list.innerHTML='<div class="empty-state"><i class="ti ti-database-off"></i><p>No records</p></div>';return;}
+  var html='';
+  fuels.forEach(f=>{
+    html+='<div class="entry-item"><div class="entry-info"><b>'+f.type+'</b><span>'+f.date+' | '+f.machine+' | '+f.qty+'kg</span></div><div class="entry-val"><b>'+f.qty+'kg</b></div><div class="entry-actions"><button class="entry-btn edit" onclick="editEntry('+f.id+',\'fuel\')"><i class="ti ti-edit"></i></button><button class="entry-btn del" onclick="delEntry('+f.id+',\'fuel\')"><i class="ti ti-trash"></i></button></div></div>';
+  });
+  list.innerHTML=html;
+}
+
+function editEntry(id,type){
+  editingId=id;
+  editingType=type;
+  var item=null;
+  if(type==='prod')item=productions.find(p=>p.id===id);
+  else if(type==='chem')item=chemicals.find(c=>c.id===id);
+  else item=fuels.find(f=>f.id===id);
+  
+  var html='';
+  if(type==='prod'){
+    html='<div class="fg"><label>Date</label><input type="date" id="edit-date" value="'+item.date+'"/></div><div class="fgrid"><div class="fg"><label>Machine</label><input type="text" id="edit-machine" value="'+item.machine+'"/></div><div class="fg"><label>Shift</label><select id="edit-shift"><option '+
+    (item.shift==='A'?'selected':'')+'>A</option><option '+(item.shift==='B'?'selected':'')+'>B</option><option '+(item.shift==='C'?'selected':'')+'>C</option></select></div></div><div class="fgrid"><div class="fg"><label>Production</label><input type="number" id="edit-qty" value="'+item.qty+'"/></div><div class="fg"><label>Rejection</label><input type="number" id="edit-rej" value="'+item.rej+'"/></div></div><div class="fg"><label>Design</label><input type="text" id="edit-design" value="'+item.design+'"/></div>';
+  }else if(type==='chem'){
+    html='<div class="fg"><label>Date</label><input type="date" id="edit-date" value="'+item.date+'"/></div><div class="fg"><label>Name</label><input type="text" id="edit-name" value="'+item.name+'"/></div><div class="fgrid"><div class="fg"><label>Category</label><input type="text" id="edit-cat" value="'+item.category+'"/></div><div class="fg"><label>Machine</label><input type="text" id="edit-mach" value="'+item.machine+'"/></div></div><div class="fgrid"><div class="fg"><label>Qty</label><input type="number" id="edit-qty" value="'+item.qty+'"/></div><div class="fg"><label>Stock</label><input type="number" id="edit-stock" value="'+item.stock+'"/></div></div>';
+  }else{
+    html='<div class="fg"><label>Date</label><input type="date" id="edit-date" value="'+item.date+'"/></div><div class="fgrid"><div class="fg"><label>Type</label><input type="text" id="edit-type" value="'+item.type+'"/></div><div class="fg"><label>Qty</label><input type="number" id="edit-qty" value="'+item.qty+'"/></div></div><div class="fg"><label>Machine</label><input type="text" id="edit-mach" value="'+item.machine+'"/></div>';
+  }
+  
+  document.getElementById('modalTitle').textContent='Edit Entry';
+  document.getElementById('modalBody').innerHTML=html;
+  document.getElementById('editModal').classList.add('show');
+}
+
+function saveEdit(){
+  var item=null;
+  if(editingType==='prod'){
+    item=productions.find(p=>p.id===editingId);
+    item.date=document.getElementById('edit-date').value;
+    item.machine=document.getElementById('edit-machine').value;
+    item.shift=document.getElementById('edit-shift').value;
+    item.qty=parseInt(document.getElementById('edit-qty').value);
+    item.rej=parseInt(document.getElementById('edit-rej').value)||0;
+    item.design=document.getElementById('edit-design').value;
+  }else if(editingType==='chem'){
+    item=chemicals.find(c=>c.id===editingId);
+    item.date=document.getElementById('edit-date').value;
+    item.name=document.getElementById('edit-name').value;
+    item.category=document.getElementById('edit-cat').value;
+    item.machine=document.getElementById('edit-mach').value;
+    item.qty=parseFloat(document.getElementById('edit-qty').value);
+    item.stock=parseFloat(document.getElementById('edit-stock').value)||0;
+  }else{
+    item=fuels.find(f=>f.id===editingId);
+    item.date=document.getElementById('edit-date').value;
+    item.type=document.getElementById('edit-type').value;
+    item.qty=parseInt(document.getElementById('edit-qty').value);
+    item.machine=document.getElementById('edit-mach').value;
+  }
+  saveAll();renderAll();closeModal();showToast('✅ Updated!');
+}
+
+function delEntry(id,type){
+  if(!confirm('Delete this entry?'))return;
+  if(type==='prod')productions=productions.filter(p=>p.id!==id);
+  else if(type==='chem')chemicals=chemicals.filter(c=>c.id!==id);
+  else fuels=fuels.filter(f=>f.id!==id);
+  saveAll();updateCounts();renderAll();showToast('✅ Deleted!');
+}
+
+function closeModal(){document.getElementById('editModal').classList.remove('show');}
+
+function initCharts(){
+  if(charts.prod)return;
+  charts.prod=new Chart(document.getElementById('prodChart'),{type:'bar',data:{labels:['DGE','Jilong','Dyeing'],datasets:[{label:'Production',data:[1980,1640,1200],backgroundColor:['#0D47A1','#E65100','#2E7D32'],borderRadius:5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{beginAtZero:true}}}});
+  charts.fuel=new Chart(document.getElementById('fuelChart'),{type:'pie',data:{labels:['Coal 73%','Wood 27%'],datasets:[{data:[18.4,6.8],backgroundColor:['#3E2723','#8D6E63'],borderWidth:3,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom'}}}});
+}
+
+function shareOnWA(){
+  var text='📊 *FabPrint Textile - Daily Report*\n\n📅 Date: '+new Date().toLocaleDateString('en-IN')+'\n\n*Production:* '+productions.reduce((a,p)=>a+p.qty,0)+'m\n*Chemicals:* '+chemicals.reduce((a,c)=>a+c.qty,0)+'kg\n*Coal:* '+fuels.filter(f=>f.type.includes('Coal')).reduce((a,f)=>a+f.qty,0)+'kg\n\n✨ FabPrint v5.0';
+  window.open('https://wa.me/?text='+encodeURIComponent(text),'_blank');
+}
+</script>
+</body>
+</html>
